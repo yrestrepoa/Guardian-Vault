@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Guardian Vault demo</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header>
+    <p class="tag">Stellar testnet · unaudited</p>
+    <h1>Guardian Vault</h1>
+    <p class="lead">A stolen passkey can spend only the daily limit right away. Anything larger waits and can be cancelled. Critical actions need a post-quantum ML-DSA-65 signature.</p>
+  </header>
+
+  <main>
+    <section class="panel state" aria-live="polite">
+      <div><span>Balance</span><strong id="balance">—</strong></div>
+      <div><span>Spent today / limit</span><strong id="spent">—</strong></div>
+      <div><span>Status</span><strong id="status">No account yet</strong></div>
+      <p id="account"></p>
+    </section>
+
+    <ol class="steps">
+      <li>
+        <h2>Integrate the SDK</h2>
+        <pre><code>const vault = new GuardianVault();
+const account = await vault.createAccount({ passkey, owner, guardians, dailyLimit });
+await account.pay(shop, 20n * UNIT);</code></pre>
+      </li>
+      <li>
+        <h2>Create an account with your fingerprint</h2>
+        <p>Daily limit 100. Three guardians. Test funds are added for you.</p>
+        <button id="create">Create account</button>
+      </li>
+      <li>
+        <h2>Pay 20</h2>
+        <button id="pay" disabled>Pay 20 with passkey</button>
+      </li>
+      <li>
+        <h2>An attacker holds your passkey</h2>
+        <p>They try to take 1,000 in one payment.</p>
+        <button id="attack" class="danger" disabled>Try to steal 1,000</button>
+      </li>
+      <li>
+        <h2>A guardian freezes the account</h2>
+        <button id="freeze" disabled>Guardian 1: freeze</button>
+      </li>
+      <li>
+        <h2>Two of three guardians recover it</h2>
+        <p>New passkey and new owner key, after a 60 second wait (48 h by default).</p>
+        <div class="row">
+          <button id="approve" disabled>Guardians 1 and 2: approve new keys</button>
+          <button id="finish" disabled>Complete recovery</button>
+        </div>
+      </li>
+      <li>
+        <h2>Back in control</h2>
+        <p>The new owner key unfreezes. The old passkey no longer works.</p>
+        <div class="row">
+          <button id="unfreeze" disabled>Unfreeze</button>
+          <button id="paynew" disabled>Pay 5 with the new passkey</button>
+          <button id="payold" class="danger" disabled>Try the old passkey</button>
+        </div>
+      </li>
+    </ol>
+
+    <section class="panel">
+      <h2>Rescue file</h2>
+      <p>The owner's ML-DSA key, encrypted with your password.</p>
+      <div class="row">
+        <input id="password" type="password" placeholder="Password (12+ characters)" autocomplete="new-password" />
+        <button id="rescue" disabled>Download</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Activity</h2>
+      <ul id="log"></ul>
+    </section>
+
+    <p class="note">In this demo the owner and guardian keys live in this tab's memory, so one person can play every role. In a real integration each guardian keeps their own key.</p>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
