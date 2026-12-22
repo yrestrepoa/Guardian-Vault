@@ -14,7 +14,9 @@ pub struct Probe;
 impl Probe {
     /// Stores only the hash of the public key.
     pub fn __constructor(env: Env, key_hash: BytesN<32>) {
-        env.storage().instance().set(&symbol_short!("key"), &key_hash);
+        env.storage()
+            .instance()
+            .set(&symbol_short!("key"), &key_hash);
     }
 
     /// Traps if the key does not match the stored hash or the signature is
@@ -53,8 +55,15 @@ impl Probe {
     }
 
     fn bump(env: &Env) -> u32 {
-        let count: u32 = env.storage().instance().get(&symbol_short!("count")).unwrap_or(0) + 1;
-        env.storage().instance().set(&symbol_short!("count"), &count);
+        let count: u32 = env
+            .storage()
+            .instance()
+            .get(&symbol_short!("count"))
+            .unwrap_or(0)
+            + 1;
+        env.storage()
+            .instance()
+            .set(&symbol_short!("count"), &count);
         count
     }
 }
