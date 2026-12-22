@@ -1,0 +1,16 @@
+{
+  "name": "@guardian-vault/sdk",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "dependencies": {
+    "@noble/curves": "2.5.0",
+    "@noble/post-quantum": "0.8.0",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}
