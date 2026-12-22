@@ -11,6 +11,7 @@ doctest = false
 
 [dependencies]
 soroban-sdk = { workspace = true }
+guardian-types = { path = "../types" }
 # WebAuthn checks reused from OpenZeppelin. Pinned to a commit of `main`
 # because the published 0.8.0 crate still depends on soroban-sdk 28.
 stellar-accounts = { git = "https://github.com/OpenZeppelin/stellar-contracts", rev = "7a040f1095e949a7238cac0e0149d287a66386f1" }

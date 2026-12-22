@@ -854,11 +854,27 @@ name = "guardian-account"
 version = "0.1.0"
 dependencies = [
  "fips204",
+ "guardian-types",
  "p256",
  "serde",
  "serde-json-core",
  "soroban-sdk",
  "stellar-accounts",
+]
+
+[[package]]
+name = "guardian-factory"
+version = "0.1.0"
+dependencies = [
+ "guardian-types",
+ "soroban-sdk",
+]
+
+[[package]]
+name = "guardian-types"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
 ]
 
 [[package]]
@@ -2026,6 +2042,13 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
+]
+
+[[package]]
+name = "test-token"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
 ]
 
 [[package]]
