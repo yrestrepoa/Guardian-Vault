@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-22T01:24:23.701Z",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "factory": "CBWKX3HWPUFGAXC2AYDNRZJRFZOLI4FRNSP6YTB2J4D2MT5CHJC52GHY",
+  "token": "CDLFJPVR4KHEFEWRITQGXADDUBCD4GX63CAO4JCZWTLP6NLPWDO4WLNP",
+  "accountWasmHash": "36fdee1cdd68883a8c880806c62eece614a077d64996f2438d992bfe86d8de20",
+  "sampleAccount": "CDNDVPOHDXS4GWLETQHMX2NUMAOULFIOB5ZNRH7BEVIITVVOQCPT64TH",
+  "transactions": {
+    "upload guardian_account": "5ec6b2ca826cb97dc0057da0422c008c7ca6d65dd4dd7479e828f970f8f444e0",
+    "upload guardian_factory": "915a84c4f5392d1ef4d8ebbb200c3509232a2f0b06bf45fff7cc8744b8989f81",
+    "deploy factory": "866b6d5f50116b98c08c89eee29d46319034c4d54fb36d49b50a6874295dee89",
+    "upload test_token": "b2c8540c9967dffd27d670b7c37e310bca085d84dd9565e26e9c05abbf4d38f4",
+    "deploy token": "2ca8e3d3beec111d1a47fbf193b98c93812f056aa1c8f7a3d87693ce4af00174",
+    "create account": "ff859c6c17737386a3ef0aaa7b579a9fc303b2af06a26be3373ccb4cfc9cc1ae",
+    "mint": "1056b94d04f1e6ae6ebed1f8030a8e40e159f035d345ecc8ef6b5dff01c25731",
+    "freeze (guardian ML-DSA)": "4397eaf61c67b915cec71827b432e77b69c16f87cc6a6eb6d8a828e1137b1bd2",
+    "unfreeze (owner ML-DSA)": "de8cd45ff750834e337e2e064dd1c8bcb229426cdcc683b0318cf00d02e29444"
+  }
+}

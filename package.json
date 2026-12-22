@@ -2,9 +2,12 @@
   "name": "guardian-vault",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
-    "phase1": "node scripts/phase1/verify-testnet.ts"
+    "phase1": "node scripts/phase1/verify-testnet.ts",
+    "deploy": "node scripts/deploy.ts"
   },
   "dependencies": {
     "@noble/post-quantum": "0.8.0",
