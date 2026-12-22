@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-22T00:29:22.600Z",
+  "protocol": 30,
+  "contractId": "CB52A4ACRKQ2HQI4T6LY4HHJYZGOI22S4I7Q6MWB7SXHPPPCNBMMWB5K",
+  "wasmBytes": 1608,
+  "messageBytes": 111,
+  "verifyTx": "e3dfaaa5fb4538261b6cb06a240f256788cd8f9ef7a1075bba8df6283fd8cb26",
+  "baselineTx": "989cbc54a40a95b3c67463f82e516c31210d800bc0b5e1b7b4ba466534e341be",
+  "verify": {
+    "cpuInstructions": 3318729,
+    "diskReadBytes": 0,
+    "writeBytes": 184,
+    "txSizeBytes": 5744,
+    "feeChargedStroops": "15560"
+  },
+  "baseline": {
+    "cpuInstructions": 695331,
+    "diskReadBytes": 0,
+    "writeBytes": 184,
+    "txSizeBytes": 5744,
+    "feeChargedStroops": "14773"
+  },
+  "mlDsaCpuInstructions": 2623398,
+  "rejected": {
+    "tampered signature": "HostError: Error(Crypto, InvalidInput)",
+    "tampered message": "HostError: Error(Crypto, InvalidInput)",
+    "wrong context": "HostError: Error(Crypto, InvalidInput)",
+    "unknown key": "HostError: Error(WasmVm, InvalidAction)"
+  }
+}
