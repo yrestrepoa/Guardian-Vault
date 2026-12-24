@@ -208,6 +208,13 @@ export class GuardianAccount {
     return this.#network.submit(this.id, 'set_guardians', [list, auth]);
   }
 
+  /** Sends out a token other than the vault's own. */
+  async withdrawOther(owner: PqKey, token: string, to: string, amount: bigint) {
+    const args = [address(token), address(to), i128(amount)];
+    const auth = await this.#authorize(owner, 'withdraw_other', args);
+    return this.#network.submit(this.id, 'withdraw_other', [...args, auth]);
+  }
+
   // ---- State ------------------------------------------------------------
 
   async state(): Promise<AccountState> {
