@@ -2,7 +2,7 @@
 export const TESTNET = {
   rpcUrl: 'https://soroban-testnet.stellar.org',
   networkPassphrase: 'Test SDF Network ; September 2015',
-  factory: 'CBWKX3HWPUFGAXC2AYDNRZJRFZOLI4FRNSP6YTB2J4D2MT5CHJC52GHY',
+  factory: 'CDGO53KZOVRC3N25KVHXZLWQOUDR33M7NIAUP7UZ3G46THM5GCCZAICR',
   /** Faucet token for testing: 7 decimals, open mint. */
-  token: 'CDLFJPVR4KHEFEWRITQGXADDUBCD4GX63CAO4JCZWTLP6NLPWDO4WLNP',
+  token: 'CBGMEVXNZCYMN5D5VCMFCNQ64OM2NBZPDCE3EZNA6ZGWQ7LSNWJ6KUOY',
 } as const;
