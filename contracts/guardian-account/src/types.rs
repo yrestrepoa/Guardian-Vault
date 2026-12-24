@@ -43,6 +43,8 @@ pub struct NewKeys {
 pub struct RecoveryVote {
     pub guardian: BytesN<32>,
     pub keys: NewKeys,
+    /// Ledger timestamp of the vote; it stops counting 7 days later.
+    pub cast_at: u64,
 }
 
 #[contracttype]
@@ -89,4 +91,6 @@ pub enum Error {
     TooEarly = 13,
     AlreadyApproved = 14,
     NoRecovery = 15,
+    /// `withdraw_other` is only for tokens other than the configured one.
+    ConfiguredToken = 16,
 }
