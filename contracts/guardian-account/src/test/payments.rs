@@ -88,6 +88,39 @@ fn nothing_leaves_a_frozen_account() {
 }
 
 #[test]
+fn freezing_cancels_queued_payments_for_good() {
+    let s = Setup::new();
+    let to = Address::generate(&s.env);
+    let id = s.propose(&to, 1_000);
+    s.freeze();
+    let auth = s.sign(&s.owner, "unfreeze", s.no_args());
+    s.client().unfreeze(&auth);
+    s.wait(PAYMENT_DELAY);
+
+    assert_eq!(s.client().payment(&id), None);
+    assert_eq!(
+        s.client().try_execute_payment(&id),
+        Err(Ok(Error::PaymentInvalidated))
+    );
+    let approval = s.sign(
+        &s.guardians[0],
+        "approve_payment",
+        (id, to.clone(), 1_000i128),
+    );
+    assert_eq!(
+        s.client().try_approve_payment(&id, &approval),
+        Err(Ok(Error::PaymentInvalidated))
+    );
+    assert_eq!(s.balance(&to), 0);
+
+    // Payments queued after unfreezing work as before.
+    let next = s.propose(&to, 1_000);
+    s.wait(PAYMENT_DELAY);
+    s.client().execute_payment(&next);
+    assert_eq!(s.balance(&to), 1_000);
+}
+
+#[test]
 fn only_a_guardian_freezes() {
     let s = Setup::new();
     let owner = s.sign(&s.owner, "freeze", s.no_args());
