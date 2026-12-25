@@ -102,3 +102,22 @@ fn a_third_vote_does_not_restart_the_clock() {
     s.vote(2, &keys).unwrap();
     assert_eq!(s.client().recovery().unwrap().ready_at, ready_at);
 }
+
+#[test]
+fn recovery_votes_expire_after_seven_days() {
+    let s = Setup::new();
+    let week = 7 * DAY;
+    let keys = s.new_keys(&Passkey::new(20), &PqKey::new(21));
+
+    s.vote(0, &keys).unwrap();
+    s.wait(week);
+    s.vote(1, &keys).unwrap();
+    assert_eq!(s.client().recovery(), None, "the first vote has expired");
+
+    // The same guardian may vote again, and one second short of a week counts.
+    s.vote(0, &keys).unwrap();
+    s.wait(week - 1);
+    assert_eq!(s.vote(0, &keys), Err(Error::AlreadyApproved));
+    s.vote(2, &keys).unwrap();
+    assert_eq!(s.client().recovery().unwrap().keys, keys);
+}

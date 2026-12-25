@@ -49,7 +49,11 @@ impl CustomAccountInterface for GuardianAccount {
 #[contractimpl]
 impl GuardianAccount {
     pub fn __constructor(env: Env, config: Config) -> Result<(), Error> {
-        if config.daily_limit < 0 || config.day_seconds == 0 {
+                                                                                                                                                                                    if config.daily_limit < 0
+            || config.day_seconds < MIN_DAY_SECONDS
+            || config.payment_delay < MIN_DELAY
+            || config.recovery_delay < MIN_DELAY
+        {
             return Err(Error::InvalidConfig);
         }
         check_guardians(&config.guardians, &config.owner_key_hash)?;
@@ -150,7 +154,8 @@ impl GuardianAccount {
 
     // ---- Freeze --------------------------------------------------------
 
-    /// One guardian is enough. Signed operation `freeze`, no args.
+    /// One guardian is enough. Invalidates all queued payments, so none of them
+    /// can run after unfreezing. Signed operation `freeze`, no args.
     pub fn freeze(env: Env, auth: PqAuth) -> Result<(), Error> {
         let config = storage::config(&env);
         let (role, by) = pq::authorize(&env, &config, &auth, "freeze", Vec::new(&env))?;
@@ -160,6 +165,7 @@ impl GuardianAccount {
         require_not_frozen(&env)?;
         env.storage().instance().set(&DataKey::Frozen, &true);
         env.storage().instance().remove(&DataKey::UnfreezeVotes);
+        storage::bump_epoch(&env);
         storage::extend_ttl(&env);
         events::Frozen { by }.publish(&env);
         Ok(())
@@ -200,9 +206,9 @@ impl GuardianAccount {
 
     // ---- Recovery ------------------------------------------------------
 
-    /// One guardian's vote for new keys. The second matching vote starts the
-    /// waiting period. Works while frozen. Signed operation
-    /// `approve_recovery`, args `[passkey, owner_key_hash]`.
+    /// One guardian's vote for new keys, counted for `VOTE_TTL` seconds. The
+    /// second matching live vote starts the waiting period. Works while frozen.
+    /// Signed operation `approve_recovery`, args `[passkey, owner_key_hash]`.
     pub fn approve_recovery(env: Env, keys: NewKeys, auth: PqAuth) -> Result<(), Error> {
         let config = storage::config(&env);
         let args = keys_args(&env, &keys);
@@ -218,8 +224,12 @@ impl GuardianAccount {
             .get(&DataKey::RecoveryVotes)
             .unwrap_or(Vec::new(&env));
         // A guardian holds one vote; voting for other keys replaces it.
+        let now = env.ledger().timestamp();
         let mut votes = Vec::new(&env);
         for vote in stored.iter() {
+            if now >= vote.cast_at.saturating_add(VOTE_TTL) {
+                continue;
+            }
             if vote.guardian != by {
                 votes.push_back(vote);
             } else if vote.keys == keys {
@@ -229,6 +239,7 @@ impl GuardianAccount {
         votes.push_back(RecoveryVote {
             guardian: by.clone(),
             keys: keys.clone(),
+            cast_at: now,
         });
         env.storage()
             .instance()
@@ -244,10 +255,7 @@ impl GuardianAccount {
         // A third vote for the pending keys must not restart the clock.
         let already_pending = pending.is_some_and(|p| p.keys == keys);
         if support >= QUORUM && !already_pending {
-            let ready_at = env
-                .ledger()
-                .timestamp()
-                .saturating_add(config.recovery_delay);
+            let ready_at = now.saturating_add(config.recovery_delay);
             events::RecoveryScheduled {
                 new_owner_key_hash: keys.owner_key_hash.clone(),
                 ready_at,
@@ -346,6 +354,39 @@ impl GuardianAccount {
         Ok(())
     }
 
+    // ---- Other tokens --------------------------------------------------
+
+    /// Sends out a token other than the configured one, which the passkey
+    /// cannot move. Owner only, and not while frozen. Signed operation
+    /// `withdraw_other`, args `[token, to, amount]`.
+    pub fn withdraw_other(
+        env: Env,
+        token: Address,
+        to: Address,
+        amount: i128,
+        auth: PqAuth,
+    ) -> Result<(), Error> {
+        let args = Vec::from_array(
+            &env,
+            [
+                token.into_val(&env),
+                to.into_val(&env),
+                amount.into_val(&env),
+            ],
+        );
+        require_owner(&env, &auth, "withdraw_other", args)?;
+        require_not_frozen(&env)?;
+        if token == storage::config(&env).token {
+            return Err(Error::ConfiguredToken);
+        }
+        if amount <= 0 {
+            return Err(Error::InvalidAmount);
+        }
+        TokenClient::new(&env, &token).transfer(&env.current_contract_address(), &to, &amount);
+        events::OtherWithdrawn { token, to, amount }.publish(&env);
+        Ok(())
+    }
+
     // ---- Views ---------------------------------------------------------
 
     pub fn config(env: Env) -> Config {
@@ -377,6 +418,13 @@ impl GuardianAccount {
 /// Guardian approvals needed to unfreeze or recover.
 const QUORUM: u32 = 2;
 const GUARDIANS: u32 = 3;
+/// How long a recovery vote counts.
+const VOTE_TTL: u64 = 7 * 86_400;
+// Testnet values: raise them before holding real money.
+/// Shortest payment and recovery delay, in seconds.
+const MIN_DELAY: u64 = 30;
+/// Shortest spending window, in seconds.
+const MIN_DAY_SECONDS: u64 = 3_600;
 
 /// Exactly three distinct guardians, none of them the owner key.
 fn check_guardians(guardians: &Vec<BytesN<32>>, owner: &BytesN<32>) -> Result<(), Error> {

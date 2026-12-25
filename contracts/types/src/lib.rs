@@ -18,8 +18,9 @@ pub struct Config {
     pub guardians: soroban_sdk::Vec<BytesN<32>>,
     pub token: Address,
     pub daily_limit: i128,
-    /// Length of the spending window ("day") in seconds.
+    /// Length of the spending window ("day") in seconds. At least one hour.
     pub day_seconds: u64,
+    /// Both delays are at least 30 seconds.
     pub payment_delay: u64,
     pub recovery_delay: u64,
 }

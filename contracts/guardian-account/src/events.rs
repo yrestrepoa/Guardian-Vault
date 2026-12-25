@@ -13,6 +13,15 @@ pub struct PasskeySpend {
     pub spent_in_window: i128,
 }
 
+/// The owner sent out a token other than the configured one.
+#[contractevent]
+pub struct OtherWithdrawn {
+    #[topic]
+    pub token: Address,
+    pub to: Address,
+    pub amount: i128,
+}
+
 #[contractevent]
 pub struct PaymentProposed {
     #[topic]

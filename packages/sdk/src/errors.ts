@@ -5,6 +5,7 @@ const CODES = [
   'InvalidConfig', 'Frozen', 'NotFrozen', 'NotAllowed', 'DailyLimitExceeded',
   'InvalidAmount', 'WrongRpId', 'UnknownSigner', 'BadNonce', 'Expired',
   'UnknownPayment', 'PaymentInvalidated', 'TooEarly', 'AlreadyApproved', 'NoRecovery',
+  'ConfiguredToken',
 ] as const;
 
 export type GuardianErrorCode = (typeof CODES)[number] | 'InvalidSignature'

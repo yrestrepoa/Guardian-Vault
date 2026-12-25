@@ -122,3 +122,91 @@ fn guardians_can_be_replaced() {
         Err(Ok(Error::InvalidConfig))
     );
 }
+
+#[test]
+fn delays_and_window_have_a_minimum() {
+    let s = Setup::new();
+    let env = &s.env;
+    let valid = Config {
+        payment_delay: 30,
+        recovery_delay: 30,
+        day_seconds: 3_600,
+        ..s.client().config()
+    };
+    env.register(GuardianAccount, (valid.clone(),));
+
+    for short in [
+        Config {
+            payment_delay: 29,
+            ..valid.clone()
+        },
+        Config {
+            recovery_delay: 29,
+            ..valid.clone()
+        },
+        Config {
+            day_seconds: 3_599,
+            ..valid.clone()
+        },
+    ] {
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            env.register(GuardianAccount, (short,));
+        }));
+        assert!(result.is_err());
+    }
+}
+
+#[test]
+fn only_the_owner_withdraws_other_tokens() {
+    let s = Setup::new();
+    let env = &s.env;
+    let to = Address::generate(env);
+    let other = env
+        .register_stellar_asset_contract_v2(Address::generate(env))
+        .address();
+    env.mock_all_auths();
+    StellarAssetClient::new(env, &other).mint(&s.account, &500);
+    env.set_auths(&[]);
+    let balance = |of: &Address| TokenClient::new(env, &other).balance(of);
+    let sign = |key: &PqKey, token: &Address, amount: i128| {
+        s.sign(key, "withdraw_other", (token.clone(), to.clone(), amount))
+    };
+
+    let guardian = sign(&s.guardians[0], &other, 500);
+    assert_eq!(
+        s.client().try_withdraw_other(&other, &to, &500, &guardian),
+        Err(Ok(Error::UnknownSigner))
+    );
+    let configured = sign(&s.owner, &s.token, 500);
+    assert_eq!(
+        s.client()
+            .try_withdraw_other(&s.token, &to, &500, &configured),
+        Err(Ok(Error::ConfiguredToken))
+    );
+    let nothing = sign(&s.owner, &other, 0);
+    assert_eq!(
+        s.client().try_withdraw_other(&other, &to, &0, &nothing),
+        Err(Ok(Error::InvalidAmount))
+    );
+    // Signed for 1, submitted for 500.
+    let altered = sign(&s.owner, &other, 1);
+    assert!(s
+        .client()
+        .try_withdraw_other(&other, &to, &500, &altered)
+        .is_err());
+
+    s.freeze();
+    let frozen = sign(&s.owner, &other, 500);
+    assert_eq!(
+        s.client().try_withdraw_other(&other, &to, &500, &frozen),
+        Err(Ok(Error::Frozen))
+    );
+    let auth = s.sign(&s.owner, "unfreeze", s.no_args());
+    s.client().unfreeze(&auth);
+
+    let owner = sign(&s.owner, &other, 500);
+    s.client().withdraw_other(&other, &to, &500, &owner);
+    assert_eq!(balance(&to), 500);
+    assert_eq!(balance(&s.account), 0);
+    assert_eq!(s.balance(&s.account), 10_000);
+}
